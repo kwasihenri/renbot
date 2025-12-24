@@ -1,0 +1,49 @@
+{
+  "moderation": {
+    "warns": {},
+    "banned": []
+  },
+  "greetings": {
+    "groups": {
+      "120363196345482275@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "120363401962774243@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "120363322611209608@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "120363422738633531@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "120363415919290769@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "233550184899-1626011255@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "120363403309703551@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "120363330827620014@g.us": {
+        "welcome": false,
+        "goodbye": false
+      },
+      "120363418901621437@g.us": {
+        "welcome": false,
+        "goodbye": false
+      }
+    }
+  },
+  "botMute": {
+    "groups": []
+  }
+}

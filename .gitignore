@@ -1,0 +1,62 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# IDE project files
+.vscode/
+.idea/
+*.iml
+
+# PHP / dependency directories (future‑proof)
+vendor/
+
+composer.lock
+
+# Node / frontend (in case added later)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Logs
+logs/*.log
+logs/*.txt
+
+# Local database dumps / exports
+# *.sql
+*.sql.gz
+*.sqlite
+*.db
+
+# Local archives / backups
+evolyndatagh*.zip
+*.tar
+*.tar.gz
+*.rar
+*.zip
+
+# Cache / session / temp
+cache/
+session/
+/tmp/
+
+# Environment / config overrides
+.env
+.env.*
+*.log
+MY_TEMPLATE.md
+.wwebjs_auth/
+.wwebjs_auth - copy/
+.wwebjs_cache/
+.wwebjs_cache - copy/
+
+# Misc
+*.log
+
+# Ignore any generated HTML docs in other_files
+other_files/*

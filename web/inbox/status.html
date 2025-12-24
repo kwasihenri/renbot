@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>renbot Status Viewer</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./font-awesome/css/all.min.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="app-window">
+        <section class="sidebar column">
+          <header class="sidebar-header">
+            <div class="sidebar-user">
+              <div class="avatar-circle">R</div>
+              <span class="sidebar-title">Status</span>
+            </div>
+          </header>
+
+          <div class="sidebar-search">
+            <input
+              type="text"
+              id="statusSearch"
+              placeholder="Search contacts"
+            />
+          </div>
+
+          <div id="statusContactList" class="messages"></div>
+        </section>
+
+        <section class="main-pane column">
+          <header class="conv-header">
+            <div class="conv-header-left">
+              <div class="avatar-circle avatar-small">S</div>
+              <div>
+                <div id="statusConvName" class="conv-name">Select a contact</div>
+                <div id="statusConvMeta" class="conv-jid"></div>
+              </div>
+            </div>
+            <div class="conv-header-right">
+              <span class="conv-header-icon"><i class="fa-solid fa-ellipsis-vertical"></i></span>
+            </div>
+          </header>
+
+          <div id="statusConversation" class="conversation"></div>
+        </section>
+      </div>
+    </div>
+
+    <script src="./status.js"></script>
+  </body>
+</html>

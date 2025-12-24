@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>renbot Inbox</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./font-awesome/css/all.min.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="app-window">
+        <section class="sidebar column">
+          <header class="sidebar-header">
+            <div class="sidebar-user">
+              <div class="avatar-circle">R</div>
+              <span class="sidebar-title">renbot</span>
+            </div>
+            <div class="sidebar-actions">
+              <button
+                id="statusPageBtn"
+                type="button"
+                class="icon-button"
+                title="Open status viewer"
+              >
+                <i class="fa-regular fa-circle-play"></i>
+              </button>
+              <button
+                id="refreshBtn"
+                type="button"
+                class="icon-button"
+                title="Refresh chats"
+              >
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+            </div>
+          </header>
+
+          <div class="sidebar-search">
+            <input
+              type="text"
+              placeholder="Search or start a new chat"
+              disabled
+            />
+          </div>
+
+          <div class="sidebar-tabs">
+            <button id="tabAll" type="button" class="tab-button tab-active">All</button>
+            <button id="tabStatuses" type="button" class="tab-button">Statuses</button>
+            <button type="button" class="tab-button" disabled>Unread</button>
+            <button type="button" class="tab-button" disabled>Groups</button>
+          </div>
+
+          <div id="chatList" class="messages"></div>
+        </section>
+
+        <section class="main-pane column">
+          <header class="conv-header">
+            <div class="conv-header-left">
+              <div class="avatar-circle avatar-small">C</div>
+              <div>
+                <div id="convName" class="conv-name">Select a chat</div>
+                <div id="convJid" class="conv-jid"></div>
+              </div>
+            </div>
+            <div class="conv-header-right">
+              <span class="conv-header-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <span class="conv-header-icon"><i class="fa-solid fa-ellipsis-vertical"></i></span>
+            </div>
+          </header>
+
+          <div id="conversation" class="conversation"></div>
+
+          <div class="reply-box">
+            <div id="replyPreview" class="reply-preview hidden">
+              <div class="reply-preview-main">
+                <div id="replyPreviewLabel" class="reply-preview-label"></div>
+                <div id="replyPreviewBody" class="reply-preview-body"></div>
+              </div>
+              <button
+                id="replyPreviewClose"
+                type="button"
+                class="reply-preview-close"
+                title="Cancel reply"
+              >×</button>
+            </div>
+            <div class="field field-chat-id">
+              <label for="chatId">Chat ID</label>
+              <input id="chatId" placeholder="233XXXXXXXXX or full JID" />
+            </div>
+            <div class="composer">
+              <button
+                type="button"
+                class="icon-button icon-button-left"
+                disabled
+              >
+                <i class="fa-regular fa-face-smile"></i>
+              </button>
+              <div class="composer-input-wrap">
+                <!-- <input type="text" > -->
+                <textarea
+                  id="body"
+                  placeholder="Type a message"
+                ></textarea>
+              </div>
+              <button
+                id="sendBtn"
+                type="button"
+                class="icon-button icon-send"
+                title="Send"
+              >
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+            <div id="status" class="status"></div>
+          </div>
+        </section>
+      </div>
+
+      <button id="fabCompose" class="fab" type="button">
+        <i class="fa-solid fa-message"></i>
+      </button>
+
+      <div id="composeOverlay" class="compose-overlay hidden">
+        <div class="compose-card">
+          <div class="compose-header">
+            <div class="compose-title">New message</div>
+            <button id="composeClose" class="compose-close" type="button">×</button>
+          </div>
+          <div class="field">
+            <label for="composeChatId">Chat ID</label>
+            <input id="composeChatId" placeholder="233XXXXXXXXX or full JID" />
+          </div>
+          <div class="field">
+            <label for="composeBody">Message</label>
+            <textarea id="composeBody" placeholder="Type your message..."></textarea>
+          </div>
+          <div class="field">
+            <label for="composeMedia">Media URL (optional)</label>
+            <input id="composeMedia" placeholder="https://example.com/image.jpg" />
+          </div>
+          <button id="composeSend" type="button">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./inbox.js"></script>
+  </body>
+</html>

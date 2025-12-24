@@ -1,0 +1,27 @@
+{
+  "name": "renbot",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "whatsapp bot for automation and superpowering normal users",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "NODE_ENV=development node index.js"
+  },
+  "keywords": [
+    "renbot",
+    "whatsapp",
+    "bot",
+    "whatsapp",
+    "kwasihenri"
+  ],
+  "author": "kwasihenri",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.34.2"
+  }
+}
