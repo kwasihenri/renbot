@@ -7,6 +7,7 @@ import { handleModerationCommand, isUserBanned } from './commands/moderationComm
 import { handleGreetingCommand } from './commands/greetingCommands.js';
 import { handleDownloaderCommand } from './commands/downloaderCommands.js';
 import { handleAiCommand } from './commands/aiCommands.js';
+import { logInfo, logWarn } from './logger.js';
 
 export function createMessageHandler(client) {
   return async function handleMessage(message) {
@@ -49,8 +50,14 @@ export function createMessageHandler(client) {
     const isGroup = chat.isGroup;
     const chatLabel = isGroup ? `group:${chat.name || chat.id._serialized}` : `chat:${chat.id._serialized}`;
 
-    console.log(
-      `[COMMAND] ${new Date().toISOString()} ${command} ${args.join(' ')} | from=${senderId} in=${chatLabel}`,
+    logInfo(
+      '[COMMAND]',
+      command,
+      args.join(' '),
+      '| from=',
+      senderId,
+      'in=',
+      chatLabel,
     );
 
     let reacted = false;
@@ -120,7 +127,7 @@ export function createMessageHandler(client) {
         try {
           await message.react('');
         } catch (e) {
-          console.warn('Failed to clear command reaction:', e);
+          logWarn('Failed to clear command reaction:', e);
         }
       }
     }

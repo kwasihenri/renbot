@@ -47,7 +47,7 @@ session/
 
 # Environment / config overrides
 .env
-.env.*
+# .env.*
 *.log
 MY_TEMPLATE.md
 .wwebjs_auth/

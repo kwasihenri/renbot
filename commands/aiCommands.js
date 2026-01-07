@@ -1,4 +1,5 @@
 import { getPrefix } from '../config.js';
+import { logError } from '../logger.js';
 
 const MAX_PROMPT_CHARS = Number(process.env.AI_MAX_PROMPT_CHARS) || 1000;
 const COOLDOWN_MS = (Number(process.env.AI_COOLDOWN_SECONDS) || 5) * 1000;
@@ -68,7 +69,7 @@ export async function handleAiCommand({ command, args, message }) {
 
     await message.reply(String(data.reply).trim());
   } catch (err) {
-    console.error('Error in AI command:', err);
+    logError('Error in AI command:', err);
     await message.reply('Failed to contact the AI API.');
   }
 }

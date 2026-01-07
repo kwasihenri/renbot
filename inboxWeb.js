@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import fs from 'fs';
 import readline from 'readline';
 import whatsappWeb from 'whatsapp-web.js';
+import { logInfo, logWarn, logError } from './logger.js';
 
 const { MessageMedia } = whatsappWeb;
 
@@ -41,13 +42,13 @@ async function warmupFromLog() {
           }
         }
       } catch (e) {
-        console.warn('Failed to parse inbox log line:', e);
+        logWarn('Failed to parse inbox log line:', e);
       }
     }
 
-    console.log('[inboxWeb] Warmed up messages from log. Count =', receivedMessages.length);
+    logInfo('[inboxWeb] Warmed up messages from log. Count =', receivedMessages.length);
   } catch (e) {
-    console.warn('Failed to warm up inbox messages from log:', e);
+    logWarn('Failed to warm up inbox messages from log:', e);
   }
 }
 
@@ -93,17 +94,21 @@ export async function recordIncomingMessage(msg) {
         }
       }
     } catch (qe) {
-      console.warn('Failed to load quoted message for inbox record:', qe);
+      logWarn('Failed to load quoted message for inbox record:', qe);
     }
 
-    if (msg.hasMedia && (msg.type === 'image' || msg.type === 'sticker')) {
+    if (
+      msg.hasMedia &&
+      !msg.fromMe &&
+      (msg.type === 'image' || msg.type === 'sticker' || msg.type === 'video')
+    ) {
       try {
         const media = await msg.downloadMedia();
         if (media && media.mimetype && media.data) {
           mediaDataUrl = `data:${media.mimetype};base64,${media.data}`;
         }
       } catch (me) {
-        console.warn('Failed to download media for inbox record:', me);
+        logWarn('Failed to download media for inbox record:', me);
       }
     }
 
@@ -127,6 +132,18 @@ export async function recordIncomingMessage(msg) {
 
     receivedMessages.push(entry);
 
+    if (
+      entry.from === 'status@broadcast' &&
+      entry.hasMedia &&
+      !entry.mediaDataUrl
+    ) {
+      logInfo('[inboxWeb] Status media present but no mediaDataUrl stored:', {
+        id: entry.id,
+        mediaType: entry.mediaType,
+        timestamp: entry.timestamp,
+      });
+    }
+
     if (receivedMessages.length > 200) {
       receivedMessages.shift();
     }
@@ -134,14 +151,14 @@ export async function recordIncomingMessage(msg) {
     try {
       fs.appendFile(logFilePath, JSON.stringify(entry) + '\n', (err) => {
         if (err) {
-          console.warn('Failed to append inbox log entry:', err);
+          logWarn('Failed to append inbox log entry:', err);
         }
       });
     } catch (logErr) {
-      console.warn('Failed to schedule inbox log append:', logErr);
+      logWarn('Failed to schedule inbox log append:', logErr);
     }
   } catch (e) {
-    console.warn('Failed to record incoming message:', e);
+    logWarn('Failed to record incoming message:', e);
   }
 }
 
@@ -157,7 +174,7 @@ export function registerInboxWeb(app, client) {
     try {
       res.sendFile(path.join(__dirname, 'web', 'inbox', 'status.html'));
     } catch (e) {
-      console.error('Error serving /status page:', e);
+      logError('Error serving /status page:', e);
       res.status(500).send('Status page not available');
     }
   });
@@ -187,7 +204,7 @@ export function registerInboxWeb(app, client) {
 
       res.json({ messages: messagesToSend, latestTs });
     } catch (e) {
-      console.error('Error in /api/messages:', e);
+      logError('Error in /api/messages:', e);
       res.status(500).json({ messages: [], latestTs: null });
     }
   });
@@ -264,7 +281,7 @@ export function registerInboxWeb(app, client) {
 
       res.json({ contacts });
     } catch (e) {
-      console.error('Error in /api/statuses:', e);
+      logError('Error in /api_statuses:', e);
       res.status(500).json({ contacts: [] });
     }
   });
@@ -296,7 +313,7 @@ export function registerInboxWeb(app, client) {
       }
       res.json({ ok: true });
     } catch (err) {
-      console.error('Error in /api/reply:', err);
+      logError('Error in /api/reply:', err);
       res.status(500).json({ ok: false, error: 'Failed to send message' });
     }
   });

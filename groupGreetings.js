@@ -1,4 +1,5 @@
 import { getState, saveState } from './stateStore.js';
+import { logError } from './logger.js';
 
 // Per-group settings backed by persisted state
 // state.greetings.groups: chatId -> { welcome: boolean, goodbye: boolean }
@@ -50,7 +51,7 @@ export function registerGroupGreetings(client) {
         { mentions: [contact] },
       );
     } catch (err) {
-      console.error('Error handling group_join greeting:', err);
+      logError('Error handling group_join greeting:', err);
     }
   });
 
@@ -70,7 +71,7 @@ export function registerGroupGreetings(client) {
         { mentions: [contact] },
       );
     } catch (err) {
-      console.error('Error handling group_leave greeting:', err);
+      logError('Error handling group_leave greeting:', err);
     }
   });
 }

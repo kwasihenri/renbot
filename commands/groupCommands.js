@@ -1,5 +1,6 @@
 import { getPrefix } from '../config.js';
 import { getState, saveState } from '../stateStore.js';
+import { logError } from '../logger.js';
 
 const state = getState();
 
@@ -46,7 +47,7 @@ export async function handleGroupCommand({ command, args, message, client }) {
           const tag = contact.number || contact.id.user || 'member';
           text += `@${tag} `;
         } catch (err) {
-          console.error('Error resolving participant for tagall:', err);
+          logError('Error resolving participant for tagall:', err);
         }
       }
 
@@ -63,7 +64,7 @@ export async function handleGroupCommand({ command, args, message, client }) {
         await chat.setMessagesAdminsOnly(true);
         await message.reply('Group has been set to admins-only; members cannot send messages.');
       } catch (err) {
-        console.error('Error setting group to admins-only:', err);
+        logError('Error setting group to admins-only:', err);
         await message.reply('Failed to set group to admins-only.');
       }
 
@@ -79,7 +80,7 @@ export async function handleGroupCommand({ command, args, message, client }) {
         await chat.setMessagesAdminsOnly(false);
         await message.reply('Group is no longer admins-only; members can send messages again.');
       } catch (err) {
-        console.error('Error removing admins-only restriction:', err);
+        logError('Error removing admins-only restriction:', err);
         await message.reply('Failed to remove admins-only restriction.');
       }
 
@@ -125,7 +126,7 @@ export async function handleGroupCommand({ command, args, message, client }) {
         await chat.removeParticipants(ids);
         await message.reply('Removed mentioned user(s) from the group.');
       } catch (err) {
-        console.error('Error in kick command:', err);
+        logError('Error in kick command:', err);
         await message.reply('Failed to remove one or more users.');
       }
 
@@ -156,7 +157,7 @@ export async function handleGroupCommand({ command, args, message, client }) {
         await chat.addParticipants(ids);
         await message.reply('Attempted to add specified number(s) to the group.');
       } catch (err) {
-        console.error('Error in add command:', err);
+        logError('Error in add command:', err);
         await message.reply('Failed to add one or more numbers.');
       }
 
@@ -181,7 +182,7 @@ export async function handleGroupCommand({ command, args, message, client }) {
         await chat.promoteParticipants(ids);
         await message.reply('Promoted mentioned user(s) to admin.');
       } catch (err) {
-        console.error('Error in promote command:', err);
+        logError('Error in promote command:', err);
         await message.reply('Failed to promote one or more users.');
       }
 
@@ -206,7 +207,7 @@ export async function handleGroupCommand({ command, args, message, client }) {
         await chat.demoteParticipants(ids);
         await message.reply('Demoted mentioned user(s) from admin.');
       } catch (err) {
-        console.error('Error in demote command:', err);
+        logError('Error in demote command:', err);
         await message.reply('Failed to demote one or more users.');
       }
 
@@ -232,7 +233,7 @@ async function ensureAuthorIsAdmin(chat, message) {
 
     return true;
   } catch (err) {
-    console.error('Error checking admin permissions:', err);
+    logError('Error checking admin permissions:', err);
     await message.reply('Could not verify your admin status.');
     return false;
   }

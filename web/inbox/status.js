@@ -7,6 +7,7 @@ const statusSearchInput = document.getElementById('statusSearch');
 let statusContacts = [];
 let filteredContacts = [];
 let currentStatusAuthor = null;
+let currentStatusIndex = 0;
 
 function formatTs(ts) {
   try {
@@ -43,18 +44,19 @@ function renderStatusContacts(list) {
 
     row.addEventListener('click', () => {
       currentStatusAuthor = c.author;
+      currentStatusIndex = 0;
       document
         .querySelectorAll('#statusContactList .message-row.selected')
         .forEach((el) => el.classList.remove('selected'));
       row.classList.add('selected');
-      renderStatusConversation(c);
+      renderStatusConversation(c, currentStatusIndex);
     });
 
     statusContactListEl.appendChild(row);
   });
 }
 
-function renderStatusConversation(contact) {
+function renderStatusConversation(contact, index) {
   statusConversationEl.innerHTML = '';
 
   if (!contact) {
@@ -68,25 +70,58 @@ function renderStatusConversation(contact) {
 
   const items = (contact.items || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
-  items.forEach((item) => {
-    const row = document.createElement('div');
-    row.className = 'bubble-row';
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'status-empty';
+    empty.textContent = 'No status items.';
+    statusConversationEl.appendChild(empty);
+    return;
+  }
 
-    const bubble = document.createElement('div');
-    bubble.className = 'bubble bubble-incoming';
+  const rawIndex = typeof index === 'number' ? index : 0;
+  const clampedIndex = Math.min(Math.max(rawIndex, 0), items.length - 1);
+  currentStatusIndex = clampedIndex;
+  const item = items[clampedIndex];
 
-    if (item.mediaDataUrl) {
+  const viewer = document.createElement('div');
+  viewer.className = 'status-viewer';
+
+  const card = document.createElement('div');
+  card.className = 'status-card';
+
+  const mediaWrap = document.createElement('div');
+  mediaWrap.className = 'status-media';
+
+  const kind = (item.mediaType || '').toLowerCase();
+  if (item.mediaDataUrl) {
+    if (kind === 'video') {
+      const video = document.createElement('video');
+      video.src = item.mediaDataUrl;
+      video.controls = true;
+      video.autoplay = true;
+    //   video.muted = true;
+      video.muted = false; //defaulting to false
+      video.loop = false;
+      video.className = 'status-media-el';
+      mediaWrap.appendChild(video);
+    } else {
       const img = document.createElement('img');
       img.src = item.mediaDataUrl;
       img.alt = '';
-      img.className = 'bubble-image';
-      bubble.appendChild(img);
+      img.className = 'status-media-el';
+      mediaWrap.appendChild(img);
     }
+  }
 
-    const textLine = document.createElement('div');
-    let text = item.body || '';
+  card.appendChild(mediaWrap);
+
+  const captionText = item.body || '';
+  if (captionText || !item.mediaDataUrl) {
+    const caption = document.createElement('div');
+    caption.className = 'status-caption';
+
+    let text = captionText;
     if (!text && !item.mediaDataUrl) {
-      const kind = (item.mediaType || '').toLowerCase();
       let label = 'Status';
       if (kind === 'image') label = 'Photo';
       else if (kind === 'sticker') label = 'Sticker';
@@ -95,17 +130,40 @@ function renderStatusConversation(contact) {
       else if (kind === 'document') label = 'Document';
       text = '[' + label + ']';
     }
-    textLine.textContent = text;
-    bubble.appendChild(textLine);
 
-    const metaLine = document.createElement('div');
-    metaLine.className = 'bubble-meta';
-    metaLine.textContent = formatTs(item.timestamp || 0);
-    bubble.appendChild(metaLine);
+    caption.textContent = text;
+    card.appendChild(caption);
+  }
 
-    row.appendChild(bubble);
-    statusConversationEl.appendChild(row);
+  const meta = document.createElement('div');
+  meta.className = 'status-meta-bar';
+  meta.textContent =
+    String(clampedIndex + 1) + ' / ' + String(items.length) + ' > ' +
+    formatTs(item.timestamp || 0);
+  card.appendChild(meta);
+
+  viewer.appendChild(card);
+
+  const leftBtn = document.createElement('button');
+  leftBtn.type = 'button';
+  leftBtn.className = 'status-nav status-nav-left fa fa-chevron-left';
+  leftBtn.textContent = '';
+  leftBtn.addEventListener('click', () => {
+    goPrevStatus();
   });
+
+  const rightBtn = document.createElement('button');
+  rightBtn.type = 'button';
+  rightBtn.className = 'status-nav status-nav-right fa fa-chevron-right';
+  rightBtn.textContent = '';
+  rightBtn.addEventListener('click', () => {
+    goNextStatus();
+  });
+
+  viewer.appendChild(leftBtn);
+  viewer.appendChild(rightBtn);
+
+  statusConversationEl.appendChild(viewer);
 
   statusConversationEl.scrollTop = statusConversationEl.scrollHeight;
 }
@@ -137,12 +195,17 @@ function applyStatusFilter() {
 
   if (currentStatusAuthor) {
     const existing = filteredContacts.find((c) => c.author === currentStatusAuthor);
-    renderStatusConversation(existing || null);
+    if (existing) {
+      renderStatusConversation(existing, currentStatusIndex);
+    } else {
+      renderStatusConversation(null);
+    }
   } else if (filteredContacts.length) {
     const first = filteredContacts[0];
     currentStatusAuthor = first.author;
+    currentStatusIndex = 0;
     renderStatusContacts(filteredContacts);
-    renderStatusConversation(first);
+    renderStatusConversation(first, currentStatusIndex);
   } else {
     renderStatusConversation(null);
   }
@@ -152,5 +215,81 @@ if (statusSearchInput) {
   statusSearchInput.addEventListener('input', applyStatusFilter);
 }
 
+function getActiveContactList() {
+  return filteredContacts.length ? filteredContacts : statusContacts;
+}
+
+function goNextStatus() {
+  const list = getActiveContactList();
+  if (!list.length) return;
+
+  let contactIndex = list.findIndex((c) => c.author === currentStatusAuthor);
+  if (contactIndex === -1) {
+    contactIndex = 0;
+    currentStatusAuthor = list[0].author;
+    currentStatusIndex = 0;
+  }
+
+  const contact = list[contactIndex];
+  const items = (contact.items || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  if (!items.length) return;
+
+  if (currentStatusIndex < items.length - 1) {
+    currentStatusIndex += 1;
+    applyStatusFilter();
+    return;
+  }
+
+  if (contactIndex < list.length - 1) {
+    const nextContact = list[contactIndex + 1];
+    currentStatusAuthor = nextContact.author;
+    currentStatusIndex = 0;
+    applyStatusFilter();
+  }
+}
+
+function goPrevStatus() {
+  const list = getActiveContactList();
+  if (!list.length) return;
+
+  let contactIndex = list.findIndex((c) => c.author === currentStatusAuthor);
+  if (contactIndex === -1) {
+    contactIndex = 0;
+    currentStatusAuthor = list[0].author;
+    currentStatusIndex = 0;
+  }
+
+  const contact = list[contactIndex];
+  const items = (contact.items || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  if (!items.length) return;
+
+  if (currentStatusIndex > 0) {
+    currentStatusIndex -= 1;
+    applyStatusFilter();
+    return;
+  }
+
+  if (contactIndex > 0) {
+    const prevContact = list[contactIndex - 1];
+    const prevItems = (prevContact.items || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    if (!prevItems.length) return;
+    currentStatusAuthor = prevContact.author;
+    currentStatusIndex = prevItems.length - 1;
+    applyStatusFilter();
+  }
+}
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'ArrowRight') {
+    ev.preventDefault();
+    goNextStatus();
+  } else if (ev.key === 'ArrowLeft') {
+    ev.preventDefault();
+    goPrevStatus();
+  }
+});
+
 loadStatuses();
-setInterval(loadStatuses, 15000);
+// setInterval(loadStatuses, 15000);
+setInterval(loadStatuses, 30000);
+//this set interval should be written with a condition in order not to 

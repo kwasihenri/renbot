@@ -223,6 +223,10 @@ function renderConversation(chatId, list) {
       img.src = m.mediaDataUrl;
       img.alt = '';
       img.className = 'bubble-image';
+      const kind = (m.mediaType || '').toLowerCase();
+      if (kind === 'sticker') {
+        img.classList.add('sticker-img');
+      }
       bubble.appendChild(img);
     }
 

@@ -1,5 +1,6 @@
 import { config, getPrefix } from '../config.js';
 import { getState, saveState } from '../stateStore.js';
+import { logError } from '../logger.js';
 
 const state = getState();
 
@@ -67,7 +68,7 @@ async function ensureAuthorIsAdmin(chat, message) {
 
     return true;
   } catch (err) {
-    console.error('Error checking admin permissions (moderation):', err);
+    logError('Error checking admin permissions (moderation):', err);
     await message.reply('Could not verify your admin status.');
     return false;
   }

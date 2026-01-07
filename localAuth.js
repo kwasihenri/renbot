@@ -1,4 +1,5 @@
 import whatsappWeb from 'whatsapp-web.js';
+import { logWarn } from './logger.js';
 
 const { LocalAuth } = whatsappWeb;
 
@@ -9,7 +10,7 @@ export class LocalAuthNoFail extends LocalAuth {
     } catch (e) {
       const msg = e && e.message ? e.message : String(e);
       if (msg.includes('EBUSY: resource busy or locked')) {
-        console.warn('Ignoring EBUSY during LocalAuth logout:', msg);
+        logWarn('Ignoring EBUSY during LocalAuth logout:', msg);
         return;
       }
       throw e;

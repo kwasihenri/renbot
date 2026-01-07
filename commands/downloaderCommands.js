@@ -1,4 +1,5 @@
 import { getPrefix } from '../config.js';
+import { logError } from '../logger.js';
 
 // Simple YouTube downloader integration via external API.
 // Expected env var: YT_API_BASE, e.g. https://your-downloader.example.com/yt
@@ -49,7 +50,7 @@ export async function handleDownloaderCommand({ command, args, message }) {
 
     await message.reply(`*${title}*\n\nDownload: ${downloadUrl}`);
   } catch (err) {
-    console.error('Error in YouTube downloader command:', err);
+    logError('Error in YouTube downloader command:', err);
     await message.reply('Failed to contact the downloader API.');
   }
 }

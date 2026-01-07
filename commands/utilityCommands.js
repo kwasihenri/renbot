@@ -1,4 +1,5 @@
 import { getPrefix } from '../config.js';
+import { logError } from '../logger.js';
 
 export async function handleUtilityCommand({ command, args, message }) {
   const prefix = getPrefix();
@@ -41,7 +42,7 @@ export async function handleUtilityCommand({ command, args, message }) {
           await message.reply('Could not evaluate that expression to a finite number.');
         }
       } catch (err) {
-        console.error('Error in calc command:', err);
+        logError('Error in calc command:', err);
         await message.reply('Invalid expression.');
       }
 

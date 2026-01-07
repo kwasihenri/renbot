@@ -7,6 +7,12 @@ import { createMessageHandler } from './messageHandler.js';
 import { registerGroupGreetings } from './groupGreetings.js';
 import { LocalAuthNoFail } from './localAuth.js';
 import { recordIncomingMessage, registerInboxWeb } from './inboxWeb.js';
+import { logInfo, logWarn, logError } from './logger.js';
+//this is for console commands/controls buh not really complete so 
+//keep disabled for a while. To oretest, uncomment this and the last line in index.js
+//experimental console controls: maybe will have to make better formatting 
+//and add more commands and single char commands like e or q for exit and quit(same thing)
+import { registerConsoleControls } from './botutils/consoleControls.js';
 
 const { Client } = whatsappWeb;
 
@@ -24,44 +30,44 @@ const client = new Client({
 
 client.on('qr', (qr) => {
   qrcode.generate(qr, { small: true });
-  console.log('QR code received, scan it with your WhatsApp app.');
+  logInfo('QR code received, scan it with your WhatsApp app.');
 });
 
 client.on('loading_screen', (percent, message) => {
-  console.log('[WHATSAPP loading_screen]', percent + '%', message || '');
+  logInfo('[WHATSAPP loading_screen]', percent + '%', message || '');
 });
 
 client.on('authenticated', () => {
-  console.log('[WHATSAPP authenticated] Session authenticated, waiting for ready...');
+  logInfo('[WHATSAPP authenticated] Session authenticated, waiting for ready...');
 });
 
 client.on('ready', () => {
-  console.log('renbot WhatsApp client is ready.');
+  logInfo('renbot WhatsApp client is ready.');
 });
 
 client.on('auth_failure', (message) => {
-  console.error('[WHATSAPP auth_failure]', message);
+  logError('[WHATSAPP auth_failure]', message);
 });
 
 client.on('disconnected', (reason) => {
-  console.warn('[WHATSAPP disconnected] reason =', reason);
+  logWarn('[WHATSAPP disconnected] reason =', reason);
   try {
     const info = client.info || null;
     if (info) {
-      console.warn('[WHATSAPP disconnected] last known info =', {
+      logWarn('[WHATSAPP disconnected] last known info =', {
         pushname: info.pushname,
         wid: info.wid && info.wid._serialized,
       });
     } else {
-      console.warn('[WHATSAPP disconnected] client.info was null');
+      logWarn('[WHATSAPP disconnected] client.info was null');
     }
   } catch (e) {
-    console.warn('[WHATSAPP disconnected] failed to read client.info:', e);
+    logWarn('[WHATSAPP disconnected] failed to read client.info:', e);
   }
 });
 
 client.on('change_state', (state) => {
-  console.log('[WHATSAPP change_state]', state);
+  logInfo('[WHATSAPP change_state]', state);
 });
 
 registerAntiDelete(client);
@@ -71,7 +77,7 @@ registerGroupGreetings(client);
 const handleMessage = createMessageHandler(client);
 // client.on('message', handleMessage);
 client.on('message', (msg) => {
-  console.log(
+  logInfo(
     '[EVENT message]',
     'from=', msg.from,
     'fromMe=', msg.fromMe,
@@ -82,7 +88,7 @@ client.on('message', (msg) => {
 });
 
 client.on('message_create', (msg) => {
-  console.log(
+  logInfo(
     '[EVENT message_create]',
     'from=', msg.from,
     'fromMe=', msg.fromMe,
@@ -111,6 +117,7 @@ app.get('/health', (req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`renbot server listening on http://localhost:${port}`);
+  logInfo(`renbot server listening on http://localhost:${port}`);
 });
 
+registerConsoleControls(client);

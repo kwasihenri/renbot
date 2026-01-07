@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { logError } from './logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,14 +47,14 @@ try {
     }
   }
 } catch (err) {
-  console.error('Failed to load state from disk:', err);
+  logError('Failed to load state from disk:', err);
 }
 
 function persistState() {
   try {
     fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
   } catch (err) {
-    console.error('Failed to save state to disk:', err);
+    logError('Failed to save state to disk:', err);
   }
 }
 
